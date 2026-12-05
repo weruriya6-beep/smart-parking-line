@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
       success: false,
-      error: "Method not allowed"
+      error: "Method Not Allowed"
     });
   }
 
@@ -16,45 +16,24 @@ export default async function handler(req, res) {
         ? req.body
         : JSON.stringify(req.body);
 
-    const response = await fetch(
-      GAS_URL + "?path=result",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: body,
-        redirect: "manual"
-      }
-    );
+    const response = await fetch(GAS_URL + "?path=result", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: body
+    });
 
-    console.log("GAS status:", response.status);
+    console.log("GAS Status:", response.status);
 
-    if (
-      response.status === 200 ||
-      response.status === 302 ||
-      response.status === 303
-    ) {
-      return res.status(200).json({
-        success: true,
-        message: "Forwarded to GAS",
-        gasStatus: response.status
-      });
-    }
-
-    const text = await response.text();
-
-    console.error("GAS error:", text);
-
-    return res.status(502).json({
-      success: false,
-      error: "GAS request failed",
-      gasStatus: response.status,
-      detail: text
+    return res.status(200).json({
+      success: true,
+      message: "Forwarded to GAS",
+      gasStatus: response.status
     });
 
   } catch (error) {
-    console.error("Forward error:", error);
+    console.error("Result Error:", error.message);
 
     return res.status(500).json({
       success: false,
